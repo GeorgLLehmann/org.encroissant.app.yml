@@ -27,7 +27,7 @@ modules:
         tag: sf_19
       - type: file
         url: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
-        sha256: REPLACE_WITH_SHA256_OF_NN_1A298AA575A0
+        sha256: 1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2
 
   - name: en-croissant
     buildsystem: simple
