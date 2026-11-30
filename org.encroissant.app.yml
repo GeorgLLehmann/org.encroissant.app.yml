@@ -1,0 +1,47 @@
+app-id: org.encroissant.app
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: en-croissant
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  - --share=network
+  # En Croissant stores databases/puzzles in ~/Documents/EnCroissant by default
+  - --filesystem=xdg-documents/EnCroissant:create
+
+modules:
+  - name: stockfish
+    buildsystem: simple
+    subdir: src
+    build-commands:
+      - cp ../*.nnue .
+      - make -j${FLATPAK_BUILDER_N_JOBS} build ARCH=x86-64-modern
+      - install -Dm755 stockfish /app/bin/stockfish
+    sources:
+      - type: git
+        url: https://github.com/official-stockfish/Stockfish.git
+        tag: sf_19
+      - type: file
+        url: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
+        sha256: 1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2
+
+  - name: en-croissant
+    buildsystem: simple
+    build-commands:
+      - ar x en-croissant_0.16.1_amd64.deb
+      - tar -xf data.tar.* -C /
+      # Stage /usr/{bin,lib,share} from the .deb into /app
+      - install -Dm755 /usr/bin/en-croissant /app/bin/en-croissant
+      - cp -r /usr/lib/en-croissant /app/lib/
+      - cp -r /usr/share/icons /app/share/
+      - install -Dm644 /usr/share/applications/en-croissant.desktop /app/share/applications/org.encroissant.app.desktop
+      - desktop-file-edit --set-icon=org.encroissant.app /app/share/applications/org.encroissant.app.desktop
+    sources:
+      - type: file
+        url: https://github.com/franciscoBSalgueiro/en-croissant/releases/download/v0.16.1/en-croissant_0.16.1_amd64.deb
+        sha256: 8ce8e48dd69914c853bfebe9a1a5813bf0e34db85f03ef5c4dc060b396a07a61
