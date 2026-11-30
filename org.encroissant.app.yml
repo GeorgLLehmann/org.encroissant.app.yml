@@ -33,11 +33,12 @@ modules:
     buildsystem: simple
     build-commands:
       - ar x en-croissant_0.16.1_amd64.deb
-      - tar -xf data.tar.* -C /
-      - install -Dm755 /usr/bin/en-croissant /app/bin/en-croissant
-      - cp -r /usr/lib/en-croissant /app/lib/
-      - cp -r /usr/share/icons /app/share/
-      - install -Dm644 /usr/share/applications/en-croissant.desktop /app/share/applications/org.encroissant.app.desktop
+      - mkdir -p deb-root
+      - tar --no-same-owner -xf data.tar.* -C deb-root
+      - install -Dm755 deb-root/usr/bin/en-croissant /app/bin/en-croissant
+      - cp -r deb-root/usr/lib/en-croissant /app/lib/
+      - cp -r deb-root/usr/share/icons /app/share/
+      - install -Dm644 deb-root/usr/share/applications/en-croissant.desktop /app/share/applications/org.encroissant.app.desktop
       - desktop-file-edit --set-icon=org.encroissant.app /app/share/applications/org.encroissant.app.desktop
     sources:
       - type: file
