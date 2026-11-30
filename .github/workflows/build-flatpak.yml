@@ -1,0 +1,34 @@
+name: Build En Croissant Flatpak
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build x86_64 Flatpak
+    runs-on: ubuntu-26.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Flatpak bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: en-croissant.flatpak
+          manifest-path: org.encroissant.app.yml
+          cache-key: flatpak-encroissant-${{ hashFiles('org.encroissant.app.yml') }}
+
+      - name: Upload Flatpak bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: en-croissant-flatpak
+          path: en-croissant.flatpak
