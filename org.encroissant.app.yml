@@ -1,6 +1,6 @@
 app-id: org.encroissant.app
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: en-croissant
 
@@ -11,7 +11,6 @@ finish-args:
   - --device=dri
   - --socket=pulseaudio
   - --share=network
-  # En Croissant stores databases/puzzles in ~/Documents/EnCroissant by default
   - --filesystem=xdg-documents/EnCroissant:create
 
 modules:
@@ -28,14 +27,13 @@ modules:
         tag: sf_19
       - type: file
         url: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
-        sha256: 1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2
+        sha256: REPLACE_WITH_SHA256_OF_NN_1A298AA575A0
 
   - name: en-croissant
     buildsystem: simple
     build-commands:
       - ar x en-croissant_0.16.1_amd64.deb
       - tar -xf data.tar.* -C /
-      # Stage /usr/{bin,lib,share} from the .deb into /app
       - install -Dm755 /usr/bin/en-croissant /app/bin/en-croissant
       - cp -r /usr/lib/en-croissant /app/lib/
       - cp -r /usr/share/icons /app/share/
