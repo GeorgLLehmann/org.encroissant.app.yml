@@ -1,12 +1,14 @@
-name: Build En Croissant Flatpak
+name: Build and Publish En Croissant Flatpak
 
 on:
   push:
     branches: [main]
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,3 +34,10 @@ jobs:
         with:
           name: en-croissant-flatpak
           path: en-croissant.flatpak
+
+      - name: Publish bundle to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: en-croissant.flatpak
+          generate_release_notes: true
