@@ -14,21 +14,6 @@ finish-args:
   - --filesystem=xdg-documents/EnCroissant:create
 
 modules:
-  - name: stockfish
-    buildsystem: simple
-    subdir: src
-    build-commands:
-      - cp ../*.nnue .
-      - make -j${FLATPAK_BUILDER_N_JOBS} build ARCH=x86-64-modern
-      - install -Dm755 stockfish /app/bin/stockfish
-    sources:
-      - type: git
-        url: https://github.com/official-stockfish/Stockfish.git
-        tag: sf_19
-      - type: file
-        url: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
-        sha256: 1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2
-
   - name: en-croissant
     buildsystem: simple
     build-commands:
