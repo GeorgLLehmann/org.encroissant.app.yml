@@ -5,39 +5,91 @@ on:
     branches: [main]
     tags:
       - 'v*'
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build:
     name: Build x86_64 Flatpak
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:c9ef2bd7f2458a5c9066ad991017f3b7545f8ba6cffdac262f0785f952ff682f
       options: --privileged
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Check versions
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: .github/scripts/check-versions.sh "$TAG"
+
+      - name: Validate manifest
+        run: flatpak-builder --show-manifest org.encroissant.app.yml > /dev/null
 
       - name: Build Flatpak bundle
-        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
         with:
           bundle: en-croissant.flatpak
           manifest-path: org.encroissant.app.yml
           cache-key: flatpak-encroissant-${{ hashFiles('org.encroissant.app.yml') }}
+          # Artifacts of public repositories are downloadable, so only upload on release tags
+          upload-artifact: ${{ github.ref_type == 'tag' }}
 
-      - name: Upload Flatpak bundle artifact
-        uses: actions/upload-artifact@v4
+      - name: Validate metainfo and desktop file
+        run: |
+          appstreamcli validate --no-net flatpak_app/files/share/metainfo/org.encroissant.app.metainfo.xml
+          desktop-file-validate flatpak_app/files/share/applications/org.encroissant.app.desktop
+
+      - name: Smoke test the bundle
+        run: |
+          flatpak install --user --noninteractive --bundle en-croissant.flatpak
+          xvfb-run --auto-servernum timeout 30 flatpak run org.encroissant.app > smoke.log 2>&1 || true
+          cat smoke.log
+          grep -q 'React app started successfully' smoke.log
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: en-croissant-flatpak
-          path: en-croissant.flatpak
+          name: en-croissant-x86_64.flatpak
+
+      - name: Write checksums
+        run: sha256sum en-croissant.flatpak > SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: en-croissant.flatpak
 
       - name: Publish bundle to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: en-croissant.flatpak
+          files: |
+            en-croissant.flatpak
+            SHA256SUMS
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
