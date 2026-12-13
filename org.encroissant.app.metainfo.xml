@@ -17,7 +17,7 @@
       <li>Simple engine and database installation and management</li>
       <li>Absolute or partial position search in the database</li>
     </ul>
-    <p>This is an unofficial Flatpak package of the official release. Packaging problems belong in the issue tracker of github.com/eskopp/org.encroissant.app.yml, problems in the application itself in the upstream issue tracker.</p>
+    <p>This is an unofficial Flatpak package of the official release. Packaging problems belong in the issue tracker of github.com/GeorgLLehmann/org.encroissant.app.yml, problems in the application itself in the upstream issue tracker.</p>
   </description>
   <launchable type="desktop-id">org.encroissant.app.desktop</launchable>
   <url type="homepage">https://www.encroissant.org</url>

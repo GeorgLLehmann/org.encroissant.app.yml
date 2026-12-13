@@ -17,7 +17,7 @@ Each release also contains `SHA256SUMS` and a signed build provenance attestatio
 
 ```sh
 sha256sum --check SHA256SUMS
-gh attestation verify en-croissant.flatpak --repo eskopp/org.encroissant.app.yml
+gh attestation verify en-croissant.flatpak --repo GeorgLLehmann/org.encroissant.app.yml
 ```
 
 Only `x86_64` is supported, because upstream publishes no Linux ARM64 build.
@@ -62,4 +62,3 @@ Replace the digest in the workflow, and let the pull request build confirm it.
 ## Sources
 
 - Application: <https://github.com/franciscoBSalgueiro/en-croissant>
-- Original packaging this fork started from: <https://github.com/GeorgLLehmann/org.encroissant.app.yml>
