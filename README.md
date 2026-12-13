@@ -31,7 +31,11 @@ The app can use the network, Wayland and X11, audio, and GPU acceleration. It ca
 
 ## Update to a new version
 
-Change the `url` and the `sha256` of the deb in `org.encroissant.app.yml`. The build commands use a fixed file name and need no change.
+A daily workflow checks the upstream releases and opens a pull request with the new `url`, `sha256` and a new `<release>` entry in the metainfo. It never publishes a release by itself.
+
+GitHub does not start the build for pull requests created by the built-in token. Open the pull request, click "Approve and run workflows", and merge it when the build is green. To publish a release afterwards, push a tag that starts with `v`. A tag with a hyphen, such as `v0.16.2-test.1`, becomes a pre-release.
+
+To update by hand, change the `url` and the `sha256` of the deb in `org.encroissant.app.yml` and add a `<release>` entry to the metainfo. The build commands use a fixed file name and need no change.
 
 ## Sources
 
